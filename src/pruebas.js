@@ -11,7 +11,9 @@ const {
     ventasPorCiudad,
     clientesRecurrentes,
     totalCiudadCadena,
-    totalCiudadUnaPasada
+    totalCiudadUnaPasada,
+    clientesRecurrentesSet,
+    comprasPorCliente
 } = require("./analitica.js");
 
 const {
@@ -178,7 +180,21 @@ const {
 
 //Prueba mini-reto 7  punto 3
 
-const ventas10000 = generarVentas(10000)
+// const ventas10000 = generarVentas(10000)
 
-console.log(totalCiudadCadena(ventas10000, "medellín"))
-console.log(totalCiudadUnaPasada(ventas10000, "medellín"))
+// console.log(totalCiudadCadena(ventas10000, "medellín"))
+// console.log(totalCiudadUnaPasada(ventas10000, "medellín"))
+
+// Prueba mini-reto 9 punto 4
+
+const ventasMiniReto9 = generarVentas(100000)
+
+// console.time("Tiempo")
+// console.log (clientesRecurrentes(ventasMiniReto9).sort())
+// console.timeEnd("Tiempo")
+console.time("Tiempo")
+console.log (clientesRecurrentesSet(ventasMiniReto9).sort())
+console.timeEnd("Tiempo")
+console.time("Tiempo")
+console.log (comprasPorCliente(ventasMiniReto9).sort())
+console.timeEnd("Tiempo")

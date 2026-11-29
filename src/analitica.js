@@ -227,8 +227,43 @@ function clientesRecurrentes(ventas) {
         }
     }
 
-    return recurrentes;
+    return recurrentes
 }
+
+function clientesRecurrentesSet(ventas) {
+    const recurrentes = new Set()
+    const vistos = new Set()
+    for (const venta of ventas) {
+        if (vistos.has(venta.cliente)) {
+            recurrentes.add(venta.cliente)
+        }
+        vistos.add(venta.cliente)
+    }
+    const clientesOrdenados = [...recurrentes]
+    return clientesOrdenados
+
+}
+
+function comprasPorCliente(ventas) {
+    const compras = new Map()
+    const recurrentes = []
+    for (const venta of ventas) {
+        if (compras.has(venta.cliente)) {
+            const compraAnterior = compras.get(venta.cliente)
+            compras.set(venta.cliente, compraAnterior + 1)
+        }else{
+            compras.set(venta.cliente, 1)
+        }
+    }
+    
+    for (const [cliente, compra] of compras){
+        if (compra > 1){
+            recurrentes.push(cliente)
+        }
+    }
+    return recurrentes
+}
+
 
 function totalCiudadCadena(ventas, ciudad) {
     let ciudadNormalizada = normalizarCiudad(ciudad)
@@ -330,5 +365,7 @@ module.exports = {
     primeraVenta,
     clientesRecurrentes,
     totalCiudadCadena,
-    totalCiudadUnaPasada
+    totalCiudadUnaPasada,
+    clientesRecurrentesSet,
+    comprasPorCliente
 };
