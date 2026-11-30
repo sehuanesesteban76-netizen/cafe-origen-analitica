@@ -636,3 +636,25 @@ La funcion original vuelve a buscar al mismo cliente comparando cada venta con l
 Las dos versiones usan memoria adicional para guardar informacion por cliente, si hay pocos clientes distintos guardan pocos datos, aunque haya muchas ventas y en el peor caso, si cada venta es de un cliente distinto, la memoria crece con la cantidad de ventas y es O(n).
 
 A cambio, el tiempo esperado es O(n) porque cada venta se procesa una vez y la version con Map solo hace un recorrido adicional por los clientes distintos, en mi prueba con 100.000 ventas, Set tardo 33.945 ms y Map tardo 28.144 ms. Ambas versiones cumplieron la meta de responder en menos de un segundo.
+
+## MiniReto 10 - Combos de regalo y frecuencia
+
+Punto 4 - Pruebas y traza del combo regalo
+
+Probe la version con Map usando el catalogo del reto.
+
+| Valor buscado | Resultado                                                                       |
+|---------------|---------------------------------------------------------------------------------|
+| 87.000        | Origen Huila 500 g y Origen Sierra 500 g y la suma dio 42.000 + 45.000 = 87.000.|
+| 61.000        | Origen Nariño 250 g y Taza de cerámica y la suma dio 26.000 + 35.000 = 61.000.  |
+| 10.000        | Pendiente de probar el resultado esperado es null.                             |
+
+Traza para 87.000
+
+El Map empieza vacio y en cada vuelta le resto al valor buscado el precio del producto actual, luego reviso si el precio que falta ya esta guardado.
+
+| Vuelta | Producto actual     | Calculo del complemento  | Que paso                                                       |
+|--------|---------------------|--------------------------|----------------------------------------------------------------|
+| 1      | Origen Nariño 250 g | 87.000 - 26.000 = 61.000 | Como el Map esta vacio, guardo el producto con la clave 26000. |
+| 2      | Origen Huila 500 g  | 87.000 - 42.000 = 45.000 | El Map solo tiene la clave 26000, asi que guardo el producto con la clave 42000. |
+| 3      | Origen Sierra 500 g | 87.000 - 45.000 = 42.000 | Encuentro la clave 42000 y recupero el Origen Huila con get. Devuelvo ese producto junto con el Origen Sierra y termina la funcion. |

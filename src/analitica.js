@@ -251,13 +251,13 @@ function comprasPorCliente(ventas) {
         if (compras.has(venta.cliente)) {
             const compraAnterior = compras.get(venta.cliente)
             compras.set(venta.cliente, compraAnterior + 1)
-        }else{
+        } else {
             compras.set(venta.cliente, 1)
         }
     }
-    
-    for (const [cliente, compra] of compras){
-        if (compra > 1){
+
+    for (const [cliente, compra] of compras) {
+        if (compra > 1) {
             recurrentes.push(cliente)
         }
     }
@@ -342,6 +342,107 @@ function ventasPorCiudadM(ventas, ciudad) {
 // Demostracion que los dos errores del agente no estan en mi funcion, para  ver la prueba se descomenta los dos console.log y se verifica que dan los mismos resultados
 // console.log(ventasPorCiudadM(ventas, " bogotá"))
 // console.log(ventasPorCiudadM(ventas, "Bogotá"))
+
+function productoEstrellaPorCiudad(ventas) {
+    const productosCiudad = {}
+
+    for (const venta of ventas) {
+        const ciudad = normalizarCiudad(venta.ciudad)
+        const producto = venta.producto
+
+        if (!Object.hasOwn(productosCiudad, ciudad)) {
+            productosCiudad[ciudad] = new Map()
+        }
+
+        const conteoCiudad = productosCiudad[ciudad]
+
+        if (conteoCiudad.has(producto)) {
+            const apariciones = conteoCiudad.get(producto)
+            conteoCiudad.set(producto, apariciones + 1)
+        } else {
+            conteoCiudad.set(producto, 1)
+        }
+    }
+
+    const ganadores = {}
+
+    for (const [ciudad, conteoCiudad] of Object.entries(productosCiudad)) {
+        let productoGanador = null
+        let mayorConteo = 0
+
+        for (const [producto, apariciones] of conteoCiudad) {
+            if (apariciones > mayorConteo) {
+                productoGanador = producto
+                mayorConteo = apariciones
+            }
+        }
+
+        ganadores[ciudad] = productoGanador
+    }
+
+    return ganadores
+}
+
+function primerClienteUnico(ventas) {
+    const comprasPorCliente = new Map()
+
+    for (const venta of ventas) {
+        const cliente = venta.cliente
+
+        if (comprasPorCliente.has(cliente)) {
+            const comprasAnteriores = comprasPorCliente.get(cliente)
+            comprasPorCliente.set(cliente, comprasAnteriores + 1)
+        } else {
+            comprasPorCliente.set(cliente, 1)
+        }
+    }
+
+    for (const venta of ventas) {
+        const cliente = venta.cliente
+
+        if (comprasPorCliente.get(cliente) === 1) {
+            return cliente
+        }
+    }
+
+    return null
+}
+console.log(primerClienteUnico(ventas))
+
+// Funciones de catalogo
+const { productos } = require("./catalogo.js")
+
+function comboRegalo(catalogo, valor) {
+    const valorBuscado = valor
+
+    for (let producto1 = 0; producto1 < catalogo.length; producto1++) {
+        for (let producto2 = producto1 + 1; producto2 < catalogo.length; producto2++) {
+            if (catalogo[producto1].precio + catalogo[producto2].precio === valorBuscado) {
+                return [catalogo[producto1], catalogo[producto2]]
+
+            }
+        }
+    }
+    return null
+}
+
+function comboRegaloMap(catalogo, valor) {
+    const valorBuscado = valor
+    const productosValorEncontrado = new Map()
+
+    for (const producto of catalogo) {
+        const complemento = valorBuscado - producto.precio
+
+        if (productosValorEncontrado.has(complemento)) {
+            let complementoProducto = productosValorEncontrado.get(complemento)
+            return [complementoProducto, producto]
+        }
+
+        productosValorEncontrado.set(producto.precio, producto)
+
+    }
+    return null
+}
 
 
 module.exports = {
