@@ -407,7 +407,6 @@ function primerClienteUnico(ventas) {
 
     return null
 }
-console.log(primerClienteUnico(ventas))
 
 // Funciones de catalogo
 const { productos } = require("./catalogo.js")
@@ -459,7 +458,7 @@ function mejorSemanaBruta(dias, k) {
             totalBloque += dias[indice]
         }
 
-        if (totalBloque > totalMaximo) { 
+        if (totalBloque > totalMaximo) {
             totalMaximo = totalBloque
             diaInicio = inicio + 1
         }
@@ -549,5 +548,12 @@ module.exports = {
     totalCiudadCadena,
     totalCiudadUnaPasada,
     clientesRecurrentesSet,
-    comprasPorCliente
+    comprasPorCliente,
+    productoEstrellaPorCiudad,
+    primerClienteUnico,
+    comboRegalo,
+    comboRegaloMap,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano
 };

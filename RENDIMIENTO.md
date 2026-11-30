@@ -77,3 +77,33 @@ La primera función que mejoraria es clientesRecurrentes porque fue la de mayor 
 Mi idea es recorrer las ventas una vez y usar un Map para guardar cuantas compras lleva cada cliente, ccada vez que aparece un cliente aumento su contado y al final recorro el Map y agrego al resultado los clientes que tengan dos compras o más.
 
 Así se deja de comparar cada venta con las demás porque el contador ya tiene la información que necesito, el tiempo esperado sería O(n) y la memoria adicional dependería de cuántos clientes distintos haya, porque se guarda un contador por cliente.
+
+## Comparacion del reporte v0.1 y v1.0
+
+Compare el reporte v0.1 con el reporte v1.0 con la importacion de generarVentas, para cada cantidad genere un solo arreglo de ventas y pase ese mismo arreglo a las dos versiones y tambien se Nodee hice cinco ejecuciones por version en la tabla muestra la mediana, que es el valor que queda en el medio al ordenar los cinco tiempos.
+
+La medicion estan los calculos, el formato y la escritura de la salida con console.log y console.table genere las ventas antes de iniciar el cronometro, asi que ese tiempo y el arranque de Node quedan fuera de la tabla.
+
+| Ventas  | Reporte v0.1 | Reporte v1.0 |
+| ------- | ------------ | ------------ |
+| 10.000  | 4,687 ms     | 9,601 ms     |
+| 100.000 | 31,897 ms    | 78,528 ms    |
+
+La v0.1 mostro cinco secciones y la v1.0 mostro once, la v1.0 tardo mas en total porque agrega consultas como clientes recurrentes, producto estrella, combo de regalo, cliente para cupon y mejor semana y con 100.000 ventas el reporte v1.0 tardo cerca de 0,079 segundos con los datos ya generados.
+
+La mejora de clientes recurrentes se puede ver en el MiniReto 9 con 10.000 ventas la version original de ciclos anidados tardo 577,321 ms y la version con Set tardo 3,292 ms. Este analisis la agregue despues de la v0.1 y por eso esa mejora se mide aparte de la comparacion de los reportes completos.
+
+
+| Funcion                     | Que hace                                 | Tiempo                                     | Espacio adicional                | Justificacion                                                      | Evidencia con 10.000 ventas |
+| --------------------------- | ---------------------------------------- | ------------------------------------------ | -------------------------------- | ------------------------------------------------------------------ | -------------------------- |
+| generarVentas               | Genera ventas de prueba                  | O(n)                                       | O(n) con el arreglo generado     | Crea una venta por vuelta                                          | —                          |
+| clientesRecurrentesSet      | Encuentra clientes con varias compras    | O(n) esperado                              | O(u)                             | Usa un Set de clientes vistos y otro de recurrentes                 | 3,292 ms en el MiniReto 9   |
+| comprasPorCliente           | Cuenta compras y devuelve recurrentes    | O(n) esperado                              | O(u)                             | Cuenta con un Map y luego revisa los conteos                        | 3,693 ms en el MiniReto 9   |
+| productoEstrellaPorCiudad   | Elige el producto mas frecuente por ciudad | O(n) esperado                            | O(g)                             | Cuenta las ventas y revisa cada par distinto de ciudad y producto  | —                          |
+| primerClienteUnico          | Encuentra al primero que compro una vez  | O(n) esperado                              | O(u)                             | Cuenta las compras y vuelve a recorrer las ventas en orden         | —                          |
+| comboRegalo                 | Busca un combo exacto por fuerza bruta   | O(m²)                                      | O(1)                             | Prueba los pares del catalogo con dos ciclos                       | —                          |
+| comboRegaloMap              | Busca un combo exacto por complemento    | O(m) esperado                              | O(m)                             | Guarda los precios vistos y busca el precio faltante con Map       | —                          |
+| mejorSemanaBruta            | Busca el bloque de dias con mayor total  | O((d - k + 1) × k)                         | O(1)                             | Suma desde cero los k dias de cada bloque                          | —                          |
+| mejorSemana                 | Busca la mejor racha con una ventana     | O(d)                                       | O(1)                             | Resta el dia que sale y suma el dia que entra                       | —                          |
+| parMasCercano               | Busca el mejor par dentro del presupuesto | O(m log m)                                | O(m)                             | Ordena una copia del catalogo y luego mueve dos punteros en O(m)    | —                          |
+| mostrarReporte              | Calcula y muestra el reporte v1.0        | O(n) esperado con los datos del generador  | O(n) en el peor caso             | Recorre las ventas y usa cantidades fijas de ciudades y productos   | 9,601 ms en la copia medida |

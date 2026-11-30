@@ -717,3 +717,24 @@ mejorSemanaBruta toma O((n - k + 1) × k) en tiempo. Hay n - k + 1 inicios posib
 mejorSemana toma O(n) en tiempo. Sumo los primeros k dias una vez y despues hago una resta y una suma por cada dia que entra. Su memoria adicional es O(1).
 
 parMasCercano toma O(n log n) en tiempo por ordenar los precios. Despues, el recorrido con dos punteros toma O(n) porque en cada vuelta al menos uno se acerca al otro. Usa O(n) de memoria adicional para la copia del catalogo.
+
+## MiniReto 12 - Lanzamiento de Cafe Origen Analitica v1.0
+
+Integre los indicadores y los analisis nuevos en reporte.js se puedw ejecutar con las 12 ventas del Dia 1 o indicarle cuantas ventas debe generar y tambien actualice el README y compare el tiempo del reporte completo con el de la version v0.1.
+
+| MiniReto | Que construi y como lo resolvi |
+| -------- | ------------------------------ |
+| 1        | Organice las ventas en un arreglo de objetos y documente los campos y los casos borde. |
+| 2        | Calcule totales y promedios con ciclos y acumuladores. Revise como responder cuando no hay ventas validas. |
+| 3        | Reescribi indicadores con metodos de arreglos. Agrupe por ciudad y producto y ordene el ranking por valor vendido. |
+| 4        | Arme el reporte v0.1 por consola. Probe las ciudades escritas de varias formas y los dias sin ventas. |
+| 5        | Cree un generador de ventas y conte las operaciones para comparar el crecimiento de las funciones. |
+| 6        | Medi clientesRecurrentes y encontre que hacia muchas comparaciones porque revisaba pares de ventas y usaba includes. |
+| 7        | Compare una cadena de metodos con un recorrido unico. Escogi una pasada para sumar las ventas de una ciudad usando menos memoria. |
+| 8        | Reuni los resultados en RENDIMIENTO.md y propuse guardar informacion por cliente para evitar busquedas repetidas. |
+| 9        | Use Set para recordar clientes vistos y Map para contar compras. Las dos versiones optimizadas tardaron menos de un segundo con 100.000 ventas. |
+| 10       | Busque el precio que faltaba con Map para encontrar el combo exacto. Tambien conte apariciones por ciudad y busque el primer cliente con una sola compra. |
+| 11       | Reutilice la suma anterior con ventana deslizante. Para el presupuesto ordene el catalogo y movi dos punteros segun si el par cabia o se pasaba. |
+| 12       | Arme el reporte v1.0 con los datos del Dia 1 o ventas generadas. Use Map para agrupar sin recorrer las claves por cada venta y documente como ejecutar y medir el producto. |
+
+La estrategia que mas use fue entender la entrada y la salida, hacer una prueba pequeña e identificar que trabajo se repetia y cambiar la forma de guardar o reutilizar los datos. Despues probe los resultados y medi el tiempo cuando el reto lo pedia.
