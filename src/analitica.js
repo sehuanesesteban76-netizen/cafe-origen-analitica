@@ -1,4 +1,4 @@
-const { ventas } = require("./datos.js")
+const { ventas, ventasDiarias } = require("./datos.js")
 
 function valorVenta(venta) {
     return venta.cantidad * venta.precio;
@@ -444,6 +444,87 @@ function comboRegaloMap(catalogo, valor) {
     return null
 }
 
+function mejorSemanaBruta(dias, k) {
+    if (!Number.isInteger(k) || k < 1 || k > dias.length) {
+        return null
+    }
+
+    let totalMaximo = 0
+    let diaInicio = 0
+
+    for (let inicio = 0; inicio <= dias.length - k; inicio++) {
+        let totalBloque = 0
+
+        for (let indice = inicio; indice < inicio + k; indice++) {
+            totalBloque += dias[indice]
+        }
+
+        if (totalBloque > totalMaximo) { 
+            totalMaximo = totalBloque
+            diaInicio = inicio + 1
+        }
+    }
+
+    return { totalMaximo, diaInicio }
+}
+
+function mejorSemana(dias, k) {
+    if (!Number.isInteger(k) || k < 1 || k > dias.length) {
+        return null
+    }
+
+    let totalVentana = 0
+
+    for (let indice = 0; indice < k; indice++) {
+        totalVentana += dias[indice]
+    }
+
+    let totalMaximo = totalVentana
+    let diaInicio = 1
+
+    for (let entra = k; entra < dias.length; entra++) {
+        const sale = entra - k
+        totalVentana = totalVentana - dias[sale] + dias[entra]
+
+        if (totalVentana > totalMaximo) {
+            totalMaximo = totalVentana
+            diaInicio = sale + 2
+        }
+    }
+
+    return { totalMaximo, diaInicio }
+}
+
+function parMasCercano(precios, presupuesto) {
+    const ordenados = [...precios].sort((a, b) => a.precio - b.precio)
+    let izquierda = 0
+    let derecha = ordenados.length - 1
+    let mejorPar = null
+    let mejorSuma = -Infinity
+
+    while (izquierda < derecha) {
+        const producto1 = ordenados[izquierda]
+        const producto2 = ordenados[derecha]
+        const suma = producto1.precio + producto2.precio
+
+        if (suma > presupuesto) {
+            derecha -= 1
+        } else {
+            if (suma > mejorSuma) {
+                mejorSuma = suma
+                mejorPar = [producto1, producto2]
+            }
+
+            if (suma === presupuesto) {
+                return mejorPar
+            }
+
+            izquierda += 1
+        }
+    }
+
+    return mejorPar
+}
 
 module.exports = {
     valorVenta,

@@ -658,3 +658,62 @@ El Map empieza vacio y en cada vuelta le resto al valor buscado el precio del pr
 | 1      | Origen Nariño 250 g | 87.000 - 26.000 = 61.000 | Como el Map esta vacio, guardo el producto con la clave 26000. |
 | 2      | Origen Huila 500 g  | 87.000 - 42.000 = 45.000 | El Map solo tiene la clave 26000, asi que guardo el producto con la clave 42000. |
 | 3      | Origen Sierra 500 g | 87.000 - 45.000 = 42.000 | Encuentro la clave 42000 y recupero el Origen Huila con get. Devuelvo ese producto junto con el Origen Sierra y termina la funcion. |
+
+
+# MiniReto 11 - La mejor racha y el presupuesto exacto
+
+#Punto 3 - Primeras tres ventanas
+
+La ventana tiene 7 dias y primero sume los dias del 1 al 7, para moverla reste el dia que salio y sume el que entro. Los totales estan en miles de pesos.
+
+| Ventana | Dias   | Valores dentro de la ventana       | Calculo                   | Total |
+| ------- | ------ | ---------------------------------- | ------------------------- | ----- |
+| 1       | 1 al 7 | 320, 410, 280, 390, 510, 620, 700  | Suma de los primeros 7    | 3230  |
+| 2       | 2 al 8 | 410, 280, 390, 510, 620, 700, 300  | 3230 - 320 + 300          | 3210  |
+| 3       | 3 al 9 | 280, 390, 510, 620, 700, 300, 290  | 3210 - 410 + 290          | 3090  |
+
+
+Punto 4 - Comparacion de las dos versiones
+
+Las dos versiones encontraron la mejor racha de septiembre del dia 24 al 30 el total fue 3670 miles de pesos, que equivale a $3.670.000. Con el mismo arreglo de 100.000 dias generados al azar tambien coincidieron en el total y el dia de inicio.
+
+| Datos        | Fuerza bruta | Ventana deslizante | Resultado   |
+| ------------ | ------------ | ------------------ | ----------- |
+| Septiembre   | 0,0035 ms    | 0,0009 ms          | Coinciden   |
+| 100.000 dias | 12,57 ms     | 2,395 ms           | Coinciden   |
+
+Los tiempos de referencia son promedios por llamada. En ambos casos use k igual a 7. Con 100.000 dias, la ventana deslizante tardo cerca de una quinta parte del tiempo de la version bruta.
+
+Punto 6 - Pruebas de presupuesto
+
+| Presupuesto | Productos                                     | Suma    |
+| ----------- | --------------------------------------------- | ------- |
+| 100.000     | Filtros de papel x100 y Origen Huila 1 kg       | 97.000  |
+| 140.000     | Origen Sierra 500 g y Prensa francesa          | 140.000 |
+| 40.000      | null                                           |         |
+
+Con 40.000 salio null porque los dos productos mas baratos ya suman 44.000.
+
+
+Traza con presupuesto de 100.000
+
+| Vuelta | Izquierda | Derecha | Suma    | Que hice                                            |
+| ------ | --------- | ------- | ------- | --------------------------------------------------- |
+| 1      | 18.000    | 120.000 | 138.000 | Se pasa del presupuesto. Movi derecha.              |
+| 2      | 18.000    | 95.000  | 113.000 | Se pasa del presupuesto. Movi derecha.              |
+| 3      | 18.000    | 79.000  | 97.000  | Guarde el par y movi izquierda para buscar mas.      |
+| 4      | 26.000    | 79.000  | 105.000 | Se pasa del presupuesto. Movi derecha.              |
+| 5      | 26.000    | 45.000  | 71.000  | Cabe pero no mejora 97.000. Movi izquierda.         |
+| 6      | 35.000    | 45.000  | 80.000  | Cabe pero no mejora 97.000. Movi izquierda.         |
+| 7      | 42.000    | 45.000  | 87.000  | Cabe pero no mejora 97.000. Movi izquierda y termine. |
+
+Si la suma se pasa, muevo derecha porque necesito un precio menor. Si cabe, puedo guardar el par y mover izquierda para intentar una suma mayor. Al final el mejor par quedo en 97.000.
+
+
+Punto 7 - Complejidad
+
+mejorSemanaBruta toma O((n - k + 1) × k) en tiempo. Hay n - k + 1 inicios posibles y para cada uno vuelvo a sumar los k dias. Su memoria adicional es O(1).
+
+mejorSemana toma O(n) en tiempo. Sumo los primeros k dias una vez y despues hago una resta y una suma por cada dia que entra. Su memoria adicional es O(1).
+
+parMasCercano toma O(n log n) en tiempo por ordenar los precios. Despues, el recorrido con dos punteros toma O(n) porque en cada vuelta al menos uno se acerca al otro. Usa O(n) de memoria adicional para la copia del catalogo.
