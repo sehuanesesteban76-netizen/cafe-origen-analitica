@@ -1,4 +1,4 @@
-const { ventas } = require("./datos.js")
+const { ventas, ventasDiarias } = require("./datos.js")
 
 function valorVenta(venta) {
     return venta.cantidad * venta.precio;
@@ -227,8 +227,43 @@ function clientesRecurrentes(ventas) {
         }
     }
 
-    return recurrentes;
+    return recurrentes
 }
+
+function clientesRecurrentesSet(ventas) {
+    const recurrentes = new Set()
+    const vistos = new Set()
+    for (const venta of ventas) {
+        if (vistos.has(venta.cliente)) {
+            recurrentes.add(venta.cliente)
+        }
+        vistos.add(venta.cliente)
+    }
+    const clientesOrdenados = [...recurrentes]
+    return clientesOrdenados
+
+}
+
+function comprasPorCliente(ventas) {
+    const compras = new Map()
+    const recurrentes = []
+    for (const venta of ventas) {
+        if (compras.has(venta.cliente)) {
+            const compraAnterior = compras.get(venta.cliente)
+            compras.set(venta.cliente, compraAnterior + 1)
+        } else {
+            compras.set(venta.cliente, 1)
+        }
+    }
+
+    for (const [cliente, compra] of compras) {
+        if (compra > 1) {
+            recurrentes.push(cliente)
+        }
+    }
+    return recurrentes
+}
+
 
 function totalCiudadCadena(ventas, ciudad) {
     let ciudadNormalizada = normalizarCiudad(ciudad)
@@ -308,6 +343,187 @@ function ventasPorCiudadM(ventas, ciudad) {
 // console.log(ventasPorCiudadM(ventas, " bogotá"))
 // console.log(ventasPorCiudadM(ventas, "Bogotá"))
 
+function productoEstrellaPorCiudad(ventas) {
+    const productosCiudad = {}
+
+    for (const venta of ventas) {
+        const ciudad = normalizarCiudad(venta.ciudad)
+        const producto = venta.producto
+
+        if (!Object.hasOwn(productosCiudad, ciudad)) {
+            productosCiudad[ciudad] = new Map()
+        }
+
+        const conteoCiudad = productosCiudad[ciudad]
+
+        if (conteoCiudad.has(producto)) {
+            const apariciones = conteoCiudad.get(producto)
+            conteoCiudad.set(producto, apariciones + 1)
+        } else {
+            conteoCiudad.set(producto, 1)
+        }
+    }
+
+    const ganadores = {}
+
+    for (const [ciudad, conteoCiudad] of Object.entries(productosCiudad)) {
+        let productoGanador = null
+        let mayorConteo = 0
+
+        for (const [producto, apariciones] of conteoCiudad) {
+            if (apariciones > mayorConteo) {
+                productoGanador = producto
+                mayorConteo = apariciones
+            }
+        }
+
+        ganadores[ciudad] = productoGanador
+    }
+
+    return ganadores
+}
+
+function primerClienteUnico(ventas) {
+    const comprasPorCliente = new Map()
+
+    for (const venta of ventas) {
+        const cliente = venta.cliente
+
+        if (comprasPorCliente.has(cliente)) {
+            const comprasAnteriores = comprasPorCliente.get(cliente)
+            comprasPorCliente.set(cliente, comprasAnteriores + 1)
+        } else {
+            comprasPorCliente.set(cliente, 1)
+        }
+    }
+
+    for (const venta of ventas) {
+        const cliente = venta.cliente
+
+        if (comprasPorCliente.get(cliente) === 1) {
+            return cliente
+        }
+    }
+
+    return null
+}
+
+// Funciones de catalogo
+const { productos } = require("./catalogo.js")
+
+function comboRegalo(catalogo, valor) {
+    const valorBuscado = valor
+
+    for (let producto1 = 0; producto1 < catalogo.length; producto1++) {
+        for (let producto2 = producto1 + 1; producto2 < catalogo.length; producto2++) {
+            if (catalogo[producto1].precio + catalogo[producto2].precio === valorBuscado) {
+                return [catalogo[producto1], catalogo[producto2]]
+
+            }
+        }
+    }
+    return null
+}
+
+function comboRegaloMap(catalogo, valor) {
+    const valorBuscado = valor
+    const productosValorEncontrado = new Map()
+
+    for (const producto of catalogo) {
+        const complemento = valorBuscado - producto.precio
+
+        if (productosValorEncontrado.has(complemento)) {
+            let complementoProducto = productosValorEncontrado.get(complemento)
+            return [complementoProducto, producto]
+        }
+
+        productosValorEncontrado.set(producto.precio, producto)
+
+    }
+    return null
+}
+
+function mejorSemanaBruta(dias, k) {
+    if (!Number.isInteger(k) || k < 1 || k > dias.length) {
+        return null
+    }
+
+    let totalMaximo = 0
+    let diaInicio = 0
+
+    for (let inicio = 0; inicio <= dias.length - k; inicio++) {
+        let totalBloque = 0
+
+        for (let indice = inicio; indice < inicio + k; indice++) {
+            totalBloque += dias[indice]
+        }
+
+        if (totalBloque > totalMaximo) {
+            totalMaximo = totalBloque
+            diaInicio = inicio + 1
+        }
+    }
+
+    return { totalMaximo, diaInicio }
+}
+
+function mejorSemana(dias, k) {
+    if (!Number.isInteger(k) || k < 1 || k > dias.length) {
+        return null
+    }
+
+    let totalVentana = 0
+
+    for (let indice = 0; indice < k; indice++) {
+        totalVentana += dias[indice]
+    }
+
+    let totalMaximo = totalVentana
+    let diaInicio = 1
+
+    for (let entra = k; entra < dias.length; entra++) {
+        const sale = entra - k
+        totalVentana = totalVentana - dias[sale] + dias[entra]
+
+        if (totalVentana > totalMaximo) {
+            totalMaximo = totalVentana
+            diaInicio = sale + 2
+        }
+    }
+
+    return { totalMaximo, diaInicio }
+}
+
+function parMasCercano(precios, presupuesto) {
+    const ordenados = [...precios].sort((a, b) => a.precio - b.precio)
+    let izquierda = 0
+    let derecha = ordenados.length - 1
+    let mejorPar = null
+    let mejorSuma = -Infinity
+
+    while (izquierda < derecha) {
+        const producto1 = ordenados[izquierda]
+        const producto2 = ordenados[derecha]
+        const suma = producto1.precio + producto2.precio
+
+        if (suma > presupuesto) {
+            derecha -= 1
+        } else {
+            if (suma > mejorSuma) {
+                mejorSuma = suma
+                mejorPar = [producto1, producto2]
+            }
+
+            if (suma === presupuesto) {
+                return mejorPar
+            }
+
+            izquierda += 1
+        }
+    }
+
+    return mejorPar
+}
 
 module.exports = {
     valorVenta,
@@ -330,5 +546,14 @@ module.exports = {
     primeraVenta,
     clientesRecurrentes,
     totalCiudadCadena,
-    totalCiudadUnaPasada
+    totalCiudadUnaPasada,
+    clientesRecurrentesSet,
+    comprasPorCliente,
+    productoEstrellaPorCiudad,
+    primerClienteUnico,
+    comboRegalo,
+    comboRegaloMap,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano
 };

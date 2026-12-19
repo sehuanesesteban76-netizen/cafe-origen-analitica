@@ -573,6 +573,168 @@ Decidi dejar totalCiudadUnaPasada para el reporte con el for of puedo ver en una
 
 Las dos versiones son O(n) en tiempo. La de una pasada recorre las ventas una vez y usa O(1) de memoria adicional porque solo guarda el total en un acumulador. La cadena hace cuatro recorridos, crea tres arreglos nuevos y usa O(n) de memoria adicional. Como el servidor tiene memoria limitada, me quedo con la version de una pasada para el reporte.
 
+
+## Mini-reto 8
+
 ### Punto 6 - revisión del informe
 
-En la revisión con un comapñero me señalaron que se pueden confundir los tiempos medidos con los estimados que por ejemplo en clientesRecurrentes los 42 segundos salieron de correr el código con 100.000 ventas y la hora y 10 minutos para 1.000.000 de ventas salió de multiplicar esos 42 segundos por 100, suponiendo que el tiempo crece de forma cuadrática entonces voy a aclarar eso en la sección de proyeccion para que se entienda de dónde salio cada numero.
+En la revisión con un comapñero me señalaron que se pueden confundir los tiempos medidos con los estimados que por ejemplo en clientesRecurrentes los 42 segundos salieron de correr el código con 100.000 ventas y la hora y 10 minutos para 1.000.000 de ventas salió de multiplicar esos 42 segundos por 100, suponiendo que el tiempo crece de forma cuadrática entonces voy a aclarar eso en la sección de proyección para que se entienda de dónde salio cada numero.
+
+
+## MiniReto 9 - Clientes recurrentes
+
+Entender el problema
+
+Recibo un arreglo de ventas y en cada venta uso el campo cliente, tengo que devolver un arreglo con los codigos de los clientes que compraron dos veces o mas y si un cliente hizo tres compras, su codigo debe salir una sola vez. El orden puede cambiar entre versiones las versiones optimizadas deben responder en menos de un segundo con 100.000 ventas.
+
+Ejemplos y casos borde
+
+En la tabla escribi solo los codigos de cliente para mostrar los ejemplos más fácil.
+
+| Clientes en las ventas     | Resultado esperado |
+| -------------------------- | ------------------ |
+| []                         | []                 |
+| [C01]                      | []                 |
+| [C01, C02, C03]            | []                 |
+| [C01, C02, C01]            | [C01]              |
+| [C01, C01, C01, C02, C02]  | [C01, C02]         |
+
+Fuerza bruta
+
+La función original usa dos ciclos, por cada venta revisa las que vienen después para buscar al mismo cliente. Si encuentra una coincidencia usa includes para ver si ese cliente ya está en el resultado.
+
+Los dos ciclos comparan todos los pares de ventas y ese trabajo es O(n²). En el peor caso el tiempo total puede llegar a O(n³) si hay muchas coincidencias y cada búsqueda con includes tiene que revisar una lista larga de clientes recurrentes.
+
+Idea de optimización
+
+Con Set usaria un conjunto para guardar los clientes que ya vi y otro para guardar los recurrentes, cuando vuelva a aparecer un cliente que ya vi, lo agrego al segundo conjunto. Como un Set guarda valores únicos, el cliente aparece una sola vez en el resultado.
+
+Con Map guardaria el codigo del cliente junto con su numero de compras, cada venta aumenta el contador de su cliente. Al final reviso los contadores y saco los clientes que tengan dos compras o más.
+
+En las dos versiones espero un tiempo O(n) en promedio porque recorro las ventas y consulto lo que ya guarde de cada cliente. La memoria adicional depende de cuantos clientes distintos encuentre y puede llegar a O(n).
+
+
+Punto 5 - Medicion de tiempos
+
+Use console.time y console.timeEnd para medir cada funcion. Para cada tamaño genere las ventas una sola vez y use el mismo arreglo en las versiones que compare.
+
+| Ventas  | Original                 | Set       | Map       |
+| ------- | ------------------------ | --------- | --------- |
+| 1.000   | 14.725 ms                | 1.608 ms  | 1.025 ms  |
+| 10.000  | 577.321 ms               | 3.292 ms  | 3.693 ms  |
+| 100.000 | No medida en esta prueba | 33.945 ms | 28.144 ms |
+
+De 1.000 a 10.000 ventas el tiempo de la original se multiplico por 39 aproximadamente asi que decidi no repetir la prueba de 100.000 con esa version porque en el MiniReto 6 ya habia tardado como de 42 segundos.
+
+De 10.000 a 100.000 ventas la cantidad de datos se multiplico por 10. El tiempo de Set se multiplico por 10.3 y el de Map por 7.6 aproximadamente y ese resultado es compatible con el crecimiento lineal que esperaba  Con 100.000 ventas ambas versiones quedaron por debajo de 1.000 ms que es un segundo.
+
+
+Punto 6 - Intercambio entre tiempo y memoria
+
+La funcion original vuelve a buscar al mismo cliente comparando cada venta con las que vienen despues, con Set guardo los clientes que ya vi y los que se repitieron y con Map guardo cuantas compras lleva cada cliente y asi puedo usar lo que ya guarde y evitar comparar las ventas por pares.
+
+Las dos versiones usan memoria adicional para guardar informacion por cliente, si hay pocos clientes distintos guardan pocos datos, aunque haya muchas ventas y en el peor caso, si cada venta es de un cliente distinto, la memoria crece con la cantidad de ventas y es O(n).
+
+A cambio, el tiempo esperado es O(n) porque cada venta se procesa una vez y la version con Map solo hace un recorrido adicional por los clientes distintos, en mi prueba con 100.000 ventas, Set tardo 33.945 ms y Map tardo 28.144 ms. Ambas versiones cumplieron la meta de responder en menos de un segundo.
+
+## MiniReto 10 - Combos de regalo y frecuencia
+
+Punto 4 - Pruebas y traza del combo regalo
+
+Probe la version con Map usando el catalogo del reto.
+
+| Valor buscado | Resultado                                                                       |
+|---------------|---------------------------------------------------------------------------------|
+| 87.000        | Origen Huila 500 g y Origen Sierra 500 g y la suma dio 42.000 + 45.000 = 87.000.|
+| 61.000        | Origen Nariño 250 g y Taza de cerámica y la suma dio 26.000 + 35.000 = 61.000.  |
+| 10.000        | Pendiente de probar el resultado esperado es null.                             |
+
+Traza para 87.000
+
+El Map empieza vacio y en cada vuelta le resto al valor buscado el precio del producto actual, luego reviso si el precio que falta ya esta guardado.
+
+| Vuelta | Producto actual     | Calculo del complemento  | Que paso                                                       |
+|--------|---------------------|--------------------------|----------------------------------------------------------------|
+| 1      | Origen Nariño 250 g | 87.000 - 26.000 = 61.000 | Como el Map esta vacio, guardo el producto con la clave 26000. |
+| 2      | Origen Huila 500 g  | 87.000 - 42.000 = 45.000 | El Map solo tiene la clave 26000, asi que guardo el producto con la clave 42000. |
+| 3      | Origen Sierra 500 g | 87.000 - 45.000 = 42.000 | Encuentro la clave 42000 y recupero el Origen Huila con get. Devuelvo ese producto junto con el Origen Sierra y termina la funcion. |
+
+
+# MiniReto 11 - La mejor racha y el presupuesto exacto
+
+#Punto 3 - Primeras tres ventanas
+
+La ventana tiene 7 dias y primero sume los dias del 1 al 7, para moverla reste el dia que salio y sume el que entro. Los totales estan en miles de pesos.
+
+| Ventana | Dias   | Valores dentro de la ventana       | Calculo                   | Total |
+| ------- | ------ | ---------------------------------- | ------------------------- | ----- |
+| 1       | 1 al 7 | 320, 410, 280, 390, 510, 620, 700  | Suma de los primeros 7    | 3230  |
+| 2       | 2 al 8 | 410, 280, 390, 510, 620, 700, 300  | 3230 - 320 + 300          | 3210  |
+| 3       | 3 al 9 | 280, 390, 510, 620, 700, 300, 290  | 3210 - 410 + 290          | 3090  |
+
+
+Punto 4 - Comparacion de las dos versiones
+
+Las dos versiones encontraron la mejor racha de septiembre del dia 24 al 30 el total fue 3670 miles de pesos, que equivale a $3.670.000. Con el mismo arreglo de 100.000 dias generados al azar tambien coincidieron en el total y el dia de inicio.
+
+| Datos        | Fuerza bruta | Ventana deslizante | Resultado   |
+| ------------ | ------------ | ------------------ | ----------- |
+| Septiembre   | 0,0035 ms    | 0,0009 ms          | Coinciden   |
+| 100.000 dias | 12,57 ms     | 2,395 ms           | Coinciden   |
+
+Los tiempos de referencia son promedios por llamada. En ambos casos use k igual a 7. Con 100.000 dias, la ventana deslizante tardo cerca de una quinta parte del tiempo de la version bruta.
+
+Punto 6 - Pruebas de presupuesto
+
+| Presupuesto | Productos                                     | Suma    |
+| ----------- | --------------------------------------------- | ------- |
+| 100.000     | Filtros de papel x100 y Origen Huila 1 kg       | 97.000  |
+| 140.000     | Origen Sierra 500 g y Prensa francesa          | 140.000 |
+| 40.000      | null                                           |         |
+
+Con 40.000 salio null porque los dos productos mas baratos ya suman 44.000.
+
+
+Traza con presupuesto de 100.000
+
+| Vuelta | Izquierda | Derecha | Suma    | Que hice                                            |
+| ------ | --------- | ------- | ------- | --------------------------------------------------- |
+| 1      | 18.000    | 120.000 | 138.000 | Se pasa del presupuesto. Movi derecha.              |
+| 2      | 18.000    | 95.000  | 113.000 | Se pasa del presupuesto. Movi derecha.              |
+| 3      | 18.000    | 79.000  | 97.000  | Guarde el par y movi izquierda para buscar mas.      |
+| 4      | 26.000    | 79.000  | 105.000 | Se pasa del presupuesto. Movi derecha.              |
+| 5      | 26.000    | 45.000  | 71.000  | Cabe pero no mejora 97.000. Movi izquierda.         |
+| 6      | 35.000    | 45.000  | 80.000  | Cabe pero no mejora 97.000. Movi izquierda.         |
+| 7      | 42.000    | 45.000  | 87.000  | Cabe pero no mejora 97.000. Movi izquierda y termine. |
+
+Si la suma se pasa, muevo derecha porque necesito un precio menor. Si cabe, puedo guardar el par y mover izquierda para intentar una suma mayor. Al final el mejor par quedo en 97.000.
+
+
+Punto 7 - Complejidad
+
+mejorSemanaBruta toma O((n - k + 1) × k) en tiempo. Hay n - k + 1 inicios posibles y para cada uno vuelvo a sumar los k dias. Su memoria adicional es O(1).
+
+mejorSemana toma O(n) en tiempo. Sumo los primeros k dias una vez y despues hago una resta y una suma por cada dia que entra. Su memoria adicional es O(1).
+
+parMasCercano toma O(n log n) en tiempo por ordenar los precios. Despues, el recorrido con dos punteros toma O(n) porque en cada vuelta al menos uno se acerca al otro. Usa O(n) de memoria adicional para la copia del catalogo.
+
+## MiniReto 12 - Lanzamiento de Cafe Origen Analitica v1.0
+
+Integre los indicadores y los analisis nuevos en reporte.js se puedw ejecutar con las 12 ventas del Dia 1 o indicarle cuantas ventas debe generar y tambien actualice el README y compare el tiempo del reporte completo con el de la version v0.1.
+
+| MiniReto | Que construi y como lo resolvi |
+| -------- | ------------------------------ |
+| 1        | Organice las ventas en un arreglo de objetos y documente los campos y los casos borde. |
+| 2        | Calcule totales y promedios con ciclos y acumuladores. Revise como responder cuando no hay ventas validas. |
+| 3        | Reescribi indicadores con metodos de arreglos. Agrupe por ciudad y producto y ordene el ranking por valor vendido. |
+| 4        | Arme el reporte v0.1 por consola. Probe las ciudades escritas de varias formas y los dias sin ventas. |
+| 5        | Cree un generador de ventas y conte las operaciones para comparar el crecimiento de las funciones. |
+| 6        | Medi clientesRecurrentes y encontre que hacia muchas comparaciones porque revisaba pares de ventas y usaba includes. |
+| 7        | Compare una cadena de metodos con un recorrido unico. Escogi una pasada para sumar las ventas de una ciudad usando menos memoria. |
+| 8        | Reuni los resultados en RENDIMIENTO.md y propuse guardar informacion por cliente para evitar busquedas repetidas. |
+| 9        | Use Set para recordar clientes vistos y Map para contar compras. Las dos versiones optimizadas tardaron menos de un segundo con 100.000 ventas. |
+| 10       | Busque el precio que faltaba con Map para encontrar el combo exacto. Tambien conte apariciones por ciudad y busque el primer cliente con una sola compra. |
+| 11       | Reutilice la suma anterior con ventana deslizante. Para el presupuesto ordene el catalogo y movi dos punteros segun si el par cabia o se pasaba. |
+| 12       | Arme el reporte v1.0 con los datos del Dia 1 o ventas generadas. Use Map para agrupar sin recorrer las claves por cada venta y documente como ejecutar y medir el producto. |
+
+La estrategia que mas use fue entender la entrada y la salida, hacer una prueba pequeña e identificar que trabajo se repetia y cambiar la forma de guardar o reutilizar los datos. Despues probe los resultados y medi el tiempo cuando el reto lo pedia.

@@ -40,3 +40,48 @@ Volvi a hacer algunos calculos con map, filter y reduce que fueron hacer algunas
 Junte los calculos en un reporte que se puede ejecutar desde la terminal, organice los resultados por secciones, use el formato colombiano para los montos y agregue un resumen por fecha. También revise los dos casos que reporte la gerente para agrupar Bogotá bajo una sola clave, el proyecto con la funcion quita los espacios de los extremos y pasa el nombre a minusculas y para el día sin ventas, el ticket promedio devuelve cero antes de intentar dividir entre cero.
 
 En [bitacora.md](bitacora.md) están las decisiones sobre los datos, los pasos de los calculos y de una manera mas detallada los pasos y cosas que hice en cada mini-reto.
+
+
+# Cafe Origen Analitica v1.0
+
+Motor de analitica en JavaScript que genera un reporte de ventas por consola y se puede ejecutar con las ventas del Dia 1 o con datos generados para probar el rendimiento con mas registros.
+
+## Como ejecutarlo
+
+Necesitas Git y Node.js. El proyecto fue probado con Node.js v24.22.0 y usa solo modulos incluidos en Node.
+
+Clona el repositorio con el boton Code de GitHub y abre una terminal en la carpeta cafe-origen-analitica. Desde esa carpeta ejecuta uno de estos comandos.
+
+- node src/reporte.js usa las 12 ventas del Dia 1.
+- node src/reporte.js 10000 genera 10.000 ventas.
+- node src/reporte.js 100000 genera 100.000 ventas.
+- node src/verificar.js ejecuta las verificaciones del proyecto.
+
+La cantidad, cuando se indica, debe ser un entero positivo,los totales monetarios del reporte se muestran en pesos colombianos y la mejor semana usa la serie diaria de septiembre en los dos modos.
+
+## Que preguntas responde
+
+- Cuanto se vendio, cuantas unidades se vendieron y cual fue el ticket promedio.
+- Cuanto se vendio por ciudad, por fecha y cuantas unidades se vendieron por producto.
+- Cuales fueron los tres productos que mas dinero generaron.
+- Cuantos clientes compraron mas de una vez y cuales son los primeros diez del resultado.
+- Cual fue el producto que mas veces aparecio en las ventas de cada ciudad.
+- Que dos productos suman 87.000 pesos para una tarjeta de regalo.
+- Cual fue el primer cliente que compro una sola vez y puede recibir un cupon.
+- Cual fue la mejor semana de septiembre y que dia comenzo.
+- Que dos productos quedan mas cerca de un presupuesto de 100.000 pesos sin pasarse.
+
+## Estructura del proyecto
+
+| Archivo          | Que contiene                                            |
+| -----------------| ------------------------------------------------------- |
+| src/datos.js     | Ventas del Dia 1 y totales diarios de septiembre.       |
+| src/catalogo.js  | Productos y precios del catalogo.                       |
+| src/generador.js | Funcion para crear un arreglo de ventas de prueba.      |
+| src/analitica.js | Funciones que calculan los indicadores y los analisis.  |
+| src/reporte.js   | Comando que muestra el reporte v1.0.                    |
+| src/verificar.js | Verificaciones de resultados.                           |
+| src/pruebas.js   | Pruebas hechas durante los miniretos.                   |
+| src/medir.js     | Comparacion de operaciones del MiniReto 5.              |
+| RENDIMIENTO.md   | Complejidades, proyecciones y comparacion de versiones. |
+| bitacora.md      | Desarrollo, pruebas y decisiones de los 12 miniretos.   |
